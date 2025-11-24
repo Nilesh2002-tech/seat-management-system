@@ -1,0 +1,128 @@
+.booking-form-container {
+  max-width: 500px;
+  margin: 20px auto;
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.no-seats-message {
+  text-align: center;
+  color: #666;
+}
+
+.no-seats-message h3 {
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.selected-seats-summary {
+  margin-bottom: 25px;
+  padding: 15px;
+  background-color: white;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.selected-seats-summary h3 {
+  margin: 0 0 15px 0;
+  color: #333;
+}
+
+.seats-list {
+  margin-bottom: 15px;
+}
+
+.seat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.seat-item:last-child {
+  border-bottom: none;
+}
+
+.seat-label {
+  font-weight: bold;
+  color: #2196f3;
+}
+
+.seat-category {
+  color: #666;
+  font-size: 14px;
+}
+
+.seat-price {
+  font-weight: bold;
+  color: #4caf50;
+}
+
+.total-amount {
+  text-align: right;
+  font-size: 18px;
+  color: #333;
+  padding-top: 10px;
+  border-top: 2px solid #ddd;
+}
+
+.booking-form h3 {
+  margin: 0 0 20px 0;
+  color: #333;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+  color: #333;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #2196f3;
+  box-shadow: 0 0 5px rgba(33, 150, 243, 0.3);
+}
+
+.form-group input:disabled {
+  background-color: #f5f5f5;
+  cursor: not-allowed;
+}
+
+.book-button {
+  width: 100%;
+  padding: 15px;
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.book-button:hover:not(:disabled) {
+  background-color: #45a049;
+}
+
+.book-button:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
