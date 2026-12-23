@@ -182,3 +182,21 @@ test('featured filmstrip uses trailer thumbnails and supports manual navigation'
   fireEvent.click(within(featured).getByRole('button',{name:'Previous featured movie'}));
   expect(gray).toHaveAttribute('aria-pressed','true');
 });
+
+test('homepage atmosphere is decorative, respects the motion control, and stays out of booking views',async()=>{
+  render(<App/>);
+  const movie=await screen.findByRole('button',{name:/After the Signal/});
+  const atmosphere=document.querySelector('.home-atmosphere');
+  expect(atmosphere).toHaveAttribute('aria-hidden','true');
+  expect(atmosphere.querySelectorAll('.atmosphere-beam')).toHaveLength(3);
+  expect(atmosphere.querySelectorAll('.atmosphere-film')).toHaveLength(2);
+  expect(atmosphere.querySelectorAll('.atmosphere-particle')).toHaveLength(32);
+  fireEvent.click(screen.getByRole('button',{name:'Pause animations'}));
+  expect(atmosphere.closest('.cine')).toHaveClass('motion-quiet');
+  fireEvent.click(movie);
+  expect(screen.getByRole('heading',{level:1,name:'After the Signal'})).toBeInTheDocument();
+  expect(document.querySelector('.home-atmosphere')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button',{name:'Movies',exact:true}));
+  expect(document.querySelector('.home-atmosphere')).toBeInTheDocument();
+  expect(document.querySelector('.home-atmosphere').closest('.cine')).toHaveClass('motion-quiet');
+});

@@ -195,3 +195,68 @@
 @media print{.cine .nav:after,.spotlight-frame:after,.spotlight-shade:after,.ticket-top:after{display:none!important}}
 
 @media(max-width:350px){.spotlight-tabs button{width:17px}.spotlight-tabs button.current{width:24px}.spotlight-tabs{gap:3px}}
+
+/* HOME ONLY: an animated cinema lobby atmosphere, behind the actual application.
+   Layers use opacity and transforms; no canvas loop, video downloads, or input interception. */
+.home-ambience{background:#100d17}
+.home-ambience>i{opacity:.68}
+.home-ambience>i:nth-child(2){opacity:.67}
+.home-ambience>i:nth-child(3){opacity:.41}
+.home-atmosphere,.home-atmosphere>div{pointer-events:none;position:absolute}
+.home-atmosphere{inset:0;overflow:hidden;isolation:isolate}
+.atmosphere-lights{inset:0;overflow:hidden}
+.atmosphere-beam{position:absolute;display:block;width:clamp(380px,69vw,1100px);height:135vh;top:-42vh;transform-origin:50% 0;opacity:.58;mix-blend-mode:screen}
+.beam-rose{left:-37vw;background:conic-gradient(from 157deg at 50% 0%,transparent 0deg,#ff477c24 10deg,#f54b7669 22deg,#ff81982e 33deg,transparent 45deg);transform:rotate(-21deg)}
+.beam-violet{right:-37vw;background:conic-gradient(from 157deg at 50% 0%,transparent 0deg,#755ae132 10deg,#725dff5c 22deg,#69a2ff28 34deg,transparent 46deg);transform:rotate(22deg)}
+.beam-gold{width:clamp(260px,38vw,660px);height:110vh;left:18%;top:-40vh;opacity:.27;background:conic-gradient(from 160deg at 50% 0%,transparent 0deg,#ffb47a24 13deg,#ffb47a44 20deg,transparent 40deg);transform:rotate(-18deg)}
+.motion-rich .beam-rose{animation:home-rose-beam 17s ease-in-out infinite alternate}
+.motion-rich .beam-violet{animation:home-violet-beam 21s -8s ease-in-out infinite alternate}
+.motion-rich .beam-gold{animation:home-gold-beam 27s -12s ease-in-out infinite alternate}
+@keyframes home-rose-beam{from{transform:rotate(-27deg) translateX(-3vw);opacity:.48}to{transform:rotate(14deg) translateX(16vw);opacity:.74}}
+@keyframes home-violet-beam{from{transform:rotate(27deg) translateX(4vw);opacity:.48}to{transform:rotate(-14deg) translateX(-16vw);opacity:.73}}
+@keyframes home-gold-beam{from{transform:rotate(-25deg);opacity:.2}to{transform:rotate(19deg) translateX(13vw);opacity:.38}}
+
+/* Wide, softly illuminated elliptical ribbons frame the content on both sides. */
+.atmosphere-ribbon{width:max(78vw,680px);height:max(51vh,400px);border-radius:50%;border:1px solid transparent;box-shadow:0 0 47px #f45b862b,inset 0 0 43px #ed3f6d1b;opacity:.56}
+.ribbon-rose{left:-48vw;top:12vh;border-top-color:#fb608d85;border-right-color:#c84b724a;transform:rotate(-26deg)}
+.ribbon-violet{right:-48vw;bottom:6vh;border-bottom-color:#a797ff83;border-left-color:#735fe14e;box-shadow:0 0 47px #7655ef29,inset 0 0 45px #5a71e71a;transform:rotate(-34deg)}
+.motion-rich .ribbon-rose{animation:home-ribbon-rose 19s ease-in-out infinite alternate}
+.motion-rich .ribbon-violet{animation:home-ribbon-violet 23s -9s ease-in-out infinite alternate}
+@keyframes home-ribbon-rose{from{transform:translate3d(-3vw,0,0) rotate(-28deg) scale(.98);opacity:.38}to{transform:translate3d(7vw,14vh,0) rotate(-42deg) scale(1.12);opacity:.73}}
+@keyframes home-ribbon-violet{from{transform:translate3d(3vw,5vh,0) rotate(-34deg) scale(.98);opacity:.36}to{transform:translate3d(-7vw,-12vh,0) rotate(-15deg) scale(1.1);opacity:.67}}
+
+/* Ghosted translucent film strips: perforations and drifting frames evoke a cinema projector. */
+.atmosphere-film{width:clamp(62px,8vw,126px);height:145vh;top:-23vh;opacity:.32;overflow:hidden;border-inline:1px solid #ff98b657;border-radius:16px;background:linear-gradient(90deg,#da6a8c13,#301a3011 40%,#a277d91c)}
+.film-left{left:clamp(-26px,-.6vw,-7px);transform:rotate(13deg);transform-origin:center}
+.film-right{right:clamp(-26px,-.6vw,-7px);transform:rotate(-13deg);border-color:#9679ff55;background:linear-gradient(90deg,#8a82e819,#1e153622 45%,#9f76dc23)}
+.atmosphere-film:before,.atmosphere-film:after{content:"";position:absolute;inset:-92px 6px;background-repeat:repeat-y}
+.atmosphere-film:before{background-image:linear-gradient(#fbb4cb72 0 0),linear-gradient(#fbb4cb72 0 0);background-size:5px 8px;background-position:0 0,100% 0;mask-image:repeating-linear-gradient(0deg,#000 0 8px,transparent 8px 22px)}
+.atmosphere-film:after{inset:-92px 17px;background:repeating-linear-gradient(180deg,transparent 0 78px,#ffb7cc33 78px 80px,transparent 80px 92px);border-inline:1px solid #ffb1cf28}
+.film-right:before{background-image:linear-gradient(#b8a4ff72 0 0),linear-gradient(#b8a4ff72 0 0)}
+.film-right:after{border-color:#ae9bff33;background:repeating-linear-gradient(180deg,transparent 0 78px,#b1a6ff40 78px 80px,transparent 80px 92px)}
+.motion-rich .film-left:before{animation:home-film-perforation 5.5s linear infinite}
+.motion-rich .film-left:after{animation:home-film-frame 23s linear infinite}
+.motion-rich .film-right:before{animation:home-film-perforation 7s linear infinite reverse}
+.motion-rich .film-right:after{animation:home-film-frame 29s linear infinite reverse}
+@keyframes home-film-perforation{to{transform:translateY(22px)}}
+@keyframes home-film-frame{to{transform:translateY(92px)}}
+
+/* Airborne particles are tiny, scattered and deliberately low contrast across text. */
+.atmosphere-dust{inset:0;overflow:hidden}
+.atmosphere-particle{position:absolute;left:var(--dust-x);top:var(--dust-y);width:var(--dust-size);height:var(--dust-size);display:block;border-radius:50%;background:#ffb1bd;box-shadow:0 0 7px #ff70a3af;opacity:.25}
+.atmosphere-particle:nth-child(3n){background:#b9a7ff;box-shadow:0 0 9px #ad88ffa0}
+.atmosphere-particle:nth-child(5n){background:#ffd3a4;box-shadow:0 0 7px #ffc1859c}
+.motion-rich .atmosphere-particle{animation:home-particle-drift var(--dust-duration) var(--dust-delay) ease-in-out infinite}
+@keyframes home-particle-drift{0%{opacity:0;transform:translate3d(0,36px,0) scale(.65)}24%{opacity:.32}62%{opacity:.52}90%{opacity:.12}100%{opacity:0;transform:translate3d(var(--dust-drift),-98px,0) scale(1.15)}}
+.atmosphere-vignette{inset:0;background:radial-gradient(ellipse at 50% 47%,#100d1750 0%,transparent 70%),linear-gradient(180deg,#0c0a1230 0%,transparent 28%,#0c09122b 100%)}
+.motion-quiet .home-atmosphere .atmosphere-particle{opacity:.13}
+@media(max-width:650px){
+  .atmosphere-beam{width:110vw;height:110vh;top:-24vh;opacity:.46}
+  .beam-rose{left:-65vw}.beam-violet{right:-65vw}
+  .beam-gold,.atmosphere-film{display:none}
+  .atmosphere-ribbon{width:125vw;height:48vh;opacity:.38}
+  .ribbon-rose{left:-86vw}.ribbon-violet{right:-86vw}
+  .atmosphere-particle:nth-child(n+15){display:none}
+  .home-ambience>i{opacity:.55}
+}
+@media(prefers-reduced-motion:reduce){.home-atmosphere .atmosphere-particle{opacity:.13}}

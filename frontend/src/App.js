@@ -15,6 +15,24 @@ const time=d=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'num
 const images={signal:'photo-1462331940025-496dfbfc7564',monsoon:'photo-1519608487953-e999c86e7455',summit:'photo-1464822759023-fed622ff2c3b',midnight:'photo-1519608487953-e999c86e7455',orbit:'photo-1446776811953-b23d57bd21aa',coast:'photo-1500375592092-40eb2168fd21'};
 const art=m=>({backgroundColor:m.theme==='grayman'?'#314950':undefined,backgroundImage:'linear-gradient(180deg,transparent 0%,rgba(12,11,17,.2) 45%,rgba(10,9,15,.95) 100%),url("'+(m.theme==='grayman'?'https://i.ytimg.com/vi/c1ICmUAe92E/maxresdefault.jpg':'https://images.unsplash.com/'+images[m.theme]+'?auto=format&fit=crop&w=900&q=80')+'")'});
 function Poster({movie,onClick}){return <button className="movie" onClick={onClick}><div className={'poster '+movie.theme} style={art(movie)}><span className="cert">{movie.certificate}</span><div className="poster-title">{movie.title}</div><span className="movie-quick">Explore movie →</span></div><strong>{movie.title}</strong><span>{movie.genre}</span><small>{movie.language} · {movie.duration} min</small></button>;}
+// Decorative stage layers stay behind the homepage and never intercept input.
+const atmosphericDust=Array.from({length:32},(_,i)=>({
+  '--dust-x':(3+(i*37.137)%94)+'%',
+  '--dust-y':(8+(i*26.731)%87)+'%',
+  '--dust-size':(i%7===0?4:i%3===0?3:2)+'px',
+  '--dust-duration':(12+(i%9)*1.8)+'s',
+  '--dust-delay':-(i*2.17%19)+'s',
+  '--dust-drift':((i%2?1:-1)*(18+(i%5)*11))+'px'
+}));
+const HomeAtmosphere=React.memo(function HomeAtmosphere(){
+  return <div className="home-atmosphere" aria-hidden="true">
+    <div className="atmosphere-lights"><span className="atmosphere-beam beam-rose"/><span className="atmosphere-beam beam-violet"/><span className="atmosphere-beam beam-gold"/></div>
+    <div className="atmosphere-ribbon ribbon-rose"/><div className="atmosphere-ribbon ribbon-violet"/>
+    <div className="atmosphere-film film-left"/><div className="atmosphere-film film-right"/>
+    <div className="atmosphere-dust">{atmosphericDust.map((style,i)=><span className="atmosphere-particle" key={i} style={style}/>)}</div>
+    <div className="atmosphere-vignette"/>
+  </div>;
+});
 function App(){
  const [trailer,setTrailer]=useState(null);
  const [movies,setMovies]=useState([]),[view,setView]=useState('home'),[movie,setMovie]=useState(null),[shows,setShows]=useState([]),[date,setDate]=useState(''),[show,setShow]=useState(null),[seats,setSeats]=useState([]),[selected,setSelected]=useState([]),[hold,setHold]=useState(null),[name,setName]=useState(''),[history,setHistory]=useState([]),[ticket,setTicket]=useState(null),[search,setSearch]=useState(''),[language,setLanguage]=useState('All'),[error,setError]=useState(''),[busy,setBusy]=useState(false),[now,setNow]=useState(Date.now());
@@ -35,7 +53,7 @@ function App(){
  const confirm=()=>action(async()=>{const r=await api('/bookings',{showtimeId:show.id,seatIds:selected,holdId:hold.holdId,name});const list=await api('/bookings');setHistory(list);setTicket(list.find(x=>x.id===r.id));setCelebrate(true);go('ticket');});
  const chosen=seats.filter(s=>selected.includes(s.id)),remaining=hold?Math.max(0,Math.ceil((Date.parse(hold.expiresAt)-now)/1000)):0;
  const filtered=movies.filter(m=>(language==='All'||m.language===language)&&[m.title,m.genre,m.language].join(' ').toLowerCase().includes(search.toLowerCase()));
- return <div ref={motion.root} className={"cine "+(motion.enabled?"motion-rich":"motion-quiet")}><div className="cinema-ambience" aria-hidden="true"><i/><i/><i/></div><header className="nav"><button className="brand" onClick={()=>go('home')}><span className="brandmark">C</span> cine<span>verse</span></button><div className="navlinks"><button className={view==='home'?'active':''} onClick={()=>go('home')}>Movies</button>{view==='home'&&<><a href="#coming-soon">Coming Soon</a><a href="#events">Events</a><a href="#streaming">Streaming</a></>}<button onClick={showHistory}>My bookings</button></div><div className="navright"><span className="location">⌖ Pune</span><button type="button" className="motion-control" aria-label={motion.reduced?"Animations off: system preference":motion.enabled?"Pause animations":"Enable animations"} title={motion.reduced?"Animations off: system preference":motion.enabled?"Pause animations":"Enable animations"} disabled={motion.reduced} onClick={motion.toggle}><span aria-hidden="true">{motion.enabled?"Ⅱ":"▶"}</span><span className="motion-label">Motion</span></button><button className="outline" onClick={showHistory}>My tickets</button></div>{busy&&<div className="api-loading" aria-hidden="true"><i/></div>}</header>
+ return <div ref={motion.root} className={"cine "+(motion.enabled?"motion-rich":"motion-quiet")}><div className={"cinema-ambience"+(view==='home'?" home-ambience":"")} aria-hidden="true"><i/><i/><i/>{view==='home'&&<HomeAtmosphere/>}</div><header className="nav"><button className="brand" onClick={()=>go('home')}><span className="brandmark">C</span> cine<span>verse</span></button><div className="navlinks"><button className={view==='home'?'active':''} onClick={()=>go('home')}>Movies</button>{view==='home'&&<><a href="#coming-soon">Coming Soon</a><a href="#events">Events</a><a href="#streaming">Streaming</a></>}<button onClick={showHistory}>My bookings</button></div><div className="navright"><span className="location">⌖ Pune</span><button type="button" className="motion-control" aria-label={motion.reduced?"Animations off: system preference":motion.enabled?"Pause animations":"Enable animations"} title={motion.reduced?"Animations off: system preference":motion.enabled?"Pause animations":"Enable animations"} disabled={motion.reduced} onClick={motion.toggle}><span aria-hidden="true">{motion.enabled?"Ⅱ":"▶"}</span><span className="motion-label">Motion</span></button><button className="outline" onClick={showHistory}>My tickets</button></div>{busy&&<div className="api-loading" aria-hidden="true"><i/></div>}</header>
  <main className="shell" key={view}>{error&&<div role="alert" className="alert">{error} <button onClick={()=>setError('')}>×</button></div>}
  {view==='home'&&<><Spotlight onTrailer={setTrailer} onBook={bookStreaming} bookingBusy={busy} suspended={!!trailer} motionEnabled={motion.enabled}/>
  <ComingSoon onTrailer={setTrailer}/><EventDiscovery/>
