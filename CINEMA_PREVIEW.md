@@ -7,4 +7,10 @@ Showtimes are generated for the next seven days in IST. Each show has an indepen
 
 ## Cinematic discovery update
 
-The React-only update adds an animated, manually controllable streaming spotlight, six curated Netflix titles, official YouTube trailer embeds, and outbound links to the corresponding Netflix India title pages. The streaming recommendations are intentionally distinct from the fictional booking catalog and never call booking APIs. The catalog is curated in frontend/src/Discovery.js, not fetched from a Netflix API. Trailer images are official YouTube thumbnails; playback is subject to the publisher's embed availability, with direct YouTube links as a fallback. Reduced-motion preferences disable automatic slideshow motion. Existing Render/Neon booking service and API contracts are unchanged.
+The React-only update adds an animated, manually controllable streaming spotlight, six curated Netflix titles, official YouTube trailer embeds, and outbound links to the corresponding Netflix India title pages. Streaming recommendations remain distinct from the demo booking catalog unless an explicit bookingId maps a title to a simulated cinema listing. The catalog is curated in frontend/src/Discovery.js, not fetched from a Netflix API. Trailer images are official YouTube thumbnails; playback is subject to the publisher's embed availability, with direct YouTube links as a fallback. Reduced-motion preferences disable automatic slideshow motion. The Render/Neon booking API contracts are unchanged.
+
+## Gray Man booking and coming soon
+
+The Gray Man is intentionally enabled for demo booking through its explicit movie ID (the-gray-man). Its simulated showtimes use screen 7 at each fictional cinema; the six original movies stay assigned to screens 1–6 by stable IDs. The migration only adds the movie, screens and seat inventory with ON CONFLICT DO NOTHING; it does not change or delete existing shows, holds or bookings. The streaming hero, gallery card and trailer modal route to this movie’s own showtimes.
+
+The Coming Soon section includes studio-announced releases, official trailers/teasers and release windows; regional dates may vary. It hides entries after their announced release window and offers no cinema booking for upcoming titles. This is a curated catalog, not a live release feed. All tickets remain simulation-only.

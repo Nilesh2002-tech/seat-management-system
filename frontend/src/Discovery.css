@@ -110,3 +110,20 @@ a:focus-visible{outline:2px solid #ff758d;outline-offset:3px}
 
 @media(max-width:950px){.cine .navlinks a{display:none}.cine .navlinks{gap:16px}}
 @media(max-width:650px){.cine .navlinks{display:none}}
+/* Simulated cinema booking for explicitly enabled streaming titles. */
+.spotlight-demo-note{display:block;color:#ddd4e0;font-size:11px;line-height:1.3;margin-top:10px}
+.book-spotlight{cursor:pointer;min-height:49px;border-color:#ff7a91;color:#fff;background:#a12340ab}
+.book-spotlight:hover:not(:disabled){background:#ed435b;border-color:#ff8ca0}
+.stream-book{padding:0 16px 15px;display:grid;gap:6px}
+.stream-book .primary{font-size:13px;width:100%;justify-content:space-between;padding:11px 13px;background:linear-gradient(125deg,#f74866,#db294d);border-radius:8px;box-shadow:none}
+.stream-book>span{font-size:11px;color:#c8b9c8}
+.stream-card{display:flex;flex-direction:column}
+.stream-actions{margin-top:auto}
+.movie-book-modal{background:linear-gradient(125deg,#f74866,#db294d)}
+@media(max-width:650px){.spotlight{min-height:550px}.spotlight-demo-note{font-size:10px;margin-top:7px}.book-spotlight{min-height:43px}.stream-book{padding:0 9px 11px}.stream-book .primary{font-size:11px;padding:8px 9px}.stream-book>span{font-size:10px}}
+#coming-soon{scroll-margin-top:95px}
+.upcoming-section{padding-top:29px}
+.upcoming-label{color:#fce1a6;background:#332c1ee8;border-color:#e8b6508c}
+.upcoming-card .upcoming-date{color:#f5ce8d;font-weight:700;line-height:1.4;margin-top:9px}
+.stream-actions .not-bookable{flex:1;display:grid;place-items:center;text-align:center;color:#aea6b9;font-size:11px;font-weight:650;border:1px solid #42384b;border-radius:7px;padding:7px 6px;background:#201c28}
+@media(max-width:650px){.upcoming-section .stream-grid{grid-template-columns:1fr}.upcoming-section .stream-cover{aspect-ratio:16/9}.upcoming-card .stream-info h3{font-size:18px}}

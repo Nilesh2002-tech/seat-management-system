@@ -32,10 +32,11 @@ INSERT INTO movies VALUES
  ('summit','Beyond the Summit','Adventure · Drama','English',124,'U','A young climber and an unlikely partner attempt a remote Himalayan ascent, discovering what it means to trust each other.','summit'),
  ('midnight','Midnight Circuit','Action · Mystery','Hindi',141,'UA 16+','A disgraced investigator races through a neon-lit city to unravel a conspiracy before dawn.','midnight'),
  ('orbit','The Little Orbit','Animation · Family','English',96,'U','A curious little robot journeys across the galaxy to bring a lost star home.','orbit'),
- ('coast','The Last Coast','Drama · Mystery','Marathi',110,'UA 13+','Returning to her quiet coastal town, a photographer finds that an old family secret has reshaped everything.','coast')
+ ('coast','The Last Coast','Drama · Mystery','Marathi',110,'UA 13+','Returning to her quiet coastal town, a photographer finds that an old family secret has reshaped everything.','coast'),
+ ('the-gray-man','The Gray Man','Action · Thriller','English',129,'UA 16+','A covert operative becomes the target of a global manhunt after uncovering a dangerous secret.','grayman')
 ON CONFLICT DO NOTHING;
 INSERT INTO cinemas VALUES ('aurora','Aurora Cinemas','Pune','Baner'),('metro','Metrohouse Cinema','Pune','Koregaon Park'),('studio','Studio Nine','Pune','Viman Nagar') ON CONFLICT DO NOTHING;
-INSERT INTO screens SELECT c.id||'-'||n, c.id, 'Screen '||n FROM cinemas c CROSS JOIN generate_series(1,6) n ON CONFLICT DO NOTHING;
+INSERT INTO screens SELECT c.id||'-'||n, c.id, 'Screen '||n FROM cinemas c CROSS JOIN generate_series(1,7) n ON CONFLICT DO NOTHING;
 INSERT INTO cinema_seats(screen_id,row_label,seat_number,tier,price)
 SELECT s.id,chr(64+r),n,CASE WHEN r<=2 THEN 'Premium' WHEN r<=5 THEN 'Classic' ELSE 'Economy' END,
  CASE WHEN r<=2 THEN 350 WHEN r<=5 THEN 250 ELSE 180 END
