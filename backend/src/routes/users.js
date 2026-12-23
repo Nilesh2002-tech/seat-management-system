@@ -1,0 +1,3 @@
+const express=require('express'); const router=express.Router(); const pool=require('../config/database');
+router.post('/',async(req,res)=>{try{const {name,email,phone}=req.body;if(!name||!email)return res.status(400).json({success:false,message:'Name and email are required'});const r=await pool.query(`INSERT INTO users(name,email,phone) VALUES($1,$2,$3) ON CONFLICT(email) DO UPDATE SET name=EXCLUDED.name,phone=EXCLUDED.phone RETURNING id,name,email,phone`,[name.trim(),email.trim().toLowerCase(),phone||null]);res.status(201).json({success:true,data:r.rows[0]});}catch(e){console.error(e);res.status(500).json({success:false,message:'Failed to save user'});}});
+module.exports=router;
