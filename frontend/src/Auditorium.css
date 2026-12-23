@@ -1,0 +1,62 @@
+/* Cineverse's original auditorium experience: a panoramic screen and real inventory. */
+.auditorium-page{--aud-ink:#0d0a11;--aud-panel:#15111b;--aud-red:#f34264;--aud-muted:#aca3b3;max-width:1240px;margin:0 auto;color:#f8f4fa}
+.aud-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px}
+.aud-back,.aud-refresh,.aud-zoom{background:#241d2b;border:1px solid #453648;color:#e8dce8;cursor:pointer;border-radius:11px;padding:10px 13px;display:inline-flex;align-items:center;gap:7px;font-size:13px;transition:background .2s,border-color .2s}
+.aud-back span{font-size:23px;line-height:12px}.aud-back:hover,.aud-refresh:hover,.aud-zoom:hover{background:#492237;border-color:#f06d86}
+.aud-progress{display:flex;gap:9px;align-items:center;color:#918598;font-size:12px}.aud-progress i{height:1px;width:20px;background:#574356}.aud-progress strong{color:#ff839a}
+.aud-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;padding-bottom:23px}.aud-heading .eyebrow{margin:0 0 8px}.aud-heading h1{font-size:clamp(30px,4.5vw,47px);letter-spacing:-1.7px;line-height:1.05;margin:0 0 13px}
+.aud-heading p{color:#b8aebf;margin:5px 0 0;font-size:13px;line-height:1.5}.aud-heading .aud-movie-name{font-size:19px;color:#f5edf7;font-weight:700}.aud-refresh{flex-shrink:0}
+.auditorium-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,320px);gap:24px;align-items:start}
+.auditorium-main{min-width:0;display:flex;flex-direction:column;gap:19px}
+.aud-theater{border:1px solid #492a40;border-radius:26px;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 5%,#522337 0%,#29111f 29%,#150d16 56%,#100c14 100%);padding:26px clamp(14px,3vw,36px) 20px;box-shadow:0 25px 70px #0201048c}
+.aud-screen-wrap{max-width:720px;margin:0 auto 12px;position:relative;isolation:isolate;padding:5px 6px 0}
+.aud-screen-beam{position:absolute;z-index:-1;inset:-14px 7% 8px;background:radial-gradient(ellipse at center,#ff536e95,transparent 72%);filter:blur(25px);opacity:.62;animation:aud-ambient 4.5s ease-in-out infinite alternate;pointer-events:none}
+.aud-screen-image{aspect-ratio:3.25/1;background-position:center 44%;background-size:cover;background-color:#3c2138;clip-path:polygon(0 15%,8% 10%,18% 6%,30% 3%,40% 1%,50% 0%,60% 1%,70% 3%,82% 6%,92% 10%,100% 15%,100% 100%,92% 94%,82% 90%,70% 87%,60% 85%,50% 84%,40% 85%,30% 87%,18% 90%,8% 94%,0 100%);box-shadow:inset 0 0 24px #0005;position:relative;overflow:hidden}
+.aud-screen-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0f091968,transparent 22%,transparent 78%,#0f091968),linear-gradient(0deg,#10081545,transparent 50%);border-top:1px solid #ffffff30;pointer-events:none}
+.aud-screen-caption{font-size:10px;font-weight:800;letter-spacing:2.5px;color:#d6a2b2;display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 7px}.aud-screen-caption span{height:1px;width:31px;background:#d1748a75}
+.aud-inventory-bar{max-width:690px;margin:8px auto 8px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#c7b9c9;font-size:12px}.aud-inventory-bar>span{display:flex;align-items:center;gap:7px}.aud-inventory-bar i{width:7px;height:7px;border-radius:50%;background:#88cea6;box-shadow:0 0 10px #88cea666}.aud-zoom{font-size:11px;padding:7px 10px}
+.aud-seat-scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#5c3b51 transparent;max-width:100%;padding:0 1px 8px;border-radius:10px}
+.aud-map{max-width:690px;min-width:332px;margin:0 auto;--aud-seat-size:clamp(27px,3.3vw,42px);--aud-gap:clamp(4px,.65vw,9px);display:flex;flex-direction:column;gap:8px}
+.aud-map.zoomed{min-width:690px;--aud-seat-size:42px;--aud-gap:9px}
+.aud-tier{display:flex;align-items:center;justify-content:center;gap:9px;margin:7px 0 1px;color:#bdaebf;font-size:10px;letter-spacing:.7px;text-transform:uppercase;font-weight:750}.aud-tier span{height:1px;flex:1;max-width:180px;background:linear-gradient(90deg,transparent,#60394b)}.aud-tier span:last-child{transform:rotate(180deg)}
+.aud-seat-row{display:grid;grid-template-columns:18px minmax(0,1fr) clamp(14px,3vw,38px) minmax(0,1fr) 18px;align-items:center;gap:6px;min-height:var(--aud-seat-size)}
+.aud-seat-group{display:grid;align-items:center;justify-items:center;gap:var(--aud-gap)}
+.aud-seat-group.left{grid-template-columns:repeat(var(--left-cols),minmax(0,1fr))}.aud-seat-group.right{grid-template-columns:repeat(var(--right-cols),minmax(0,1fr))}
+.aud-row-label{color:#bdabba;font-size:11px;font-weight:650;text-align:center}
+.aud-aisle{height:100%;position:relative}.aud-aisle:after{content:"";position:absolute;left:50%;top:10%;height:80%;width:1px;background:#a65d7930}
+.aud-seat{width:100%;max-width:var(--aud-seat-size);aspect-ratio:1.06;height:auto;position:relative;border:1px solid transparent;border-radius:11px 11px 7px 7px;padding:0;color:#33313b;display:grid;place-items:center;line-height:1;font-size:clamp(10px,1.15vw,12px);font-weight:750;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s,box-shadow .2s,border-color .2s;box-shadow:inset 0 -3px 0 #04020825;cursor:pointer}
+.aud-seat.available{background:linear-gradient(145deg,#fff8f3,#ded8e0);color:#39313d;border-color:#f4e9f3}
+.aud-seat.available:hover:not(:disabled){transform:translateY(-3px) scale(1.06);background:#fff;box-shadow:0 0 15px #f9ddea8a;border-color:#ff9eb0}
+.aud-seat.selected{background:linear-gradient(135deg,#fb4467 5%,#a91d47 95%);border-color:#ff91ad;color:white;box-shadow:0 0 19px #ff3b6c76,inset 0 -3px 0 #5b122b48;animation:aud-seat-pop .27s ease-out}
+.aud-seat.reserved{background:#2b2531;color:#756979;border-color:#413543;box-shadow:inset 0 -3px #0d0a133b;opacity:1;cursor:not-allowed}
+.aud-seat:focus-visible{outline:2px solid #ff9ab1;outline-offset:3px;z-index:1}.aud-seat:disabled:not(.reserved){opacity:.7}
+.aud-legend{display:flex;justify-content:center;align-items:center;gap:clamp(11px,3vw,28px);flex-wrap:wrap;margin:21px 0 14px;color:#d9cedc;font-size:12px}
+.aud-legend>span{display:flex;align-items:center;gap:7px}.aud-legend i{width:13px;height:13px;border-radius:50%;border:1px solid transparent}.aud-legend i.available{background:#ece6ec;border-color:#f4e9f3}.aud-legend i.reserved{background:#302834;border-color:#504354}.aud-legend i.selected{background:linear-gradient(135deg,#ff5b7a,#9b193f);box-shadow:0 0 8px #f65a7a88}
+.aud-hint{text-align:center;color:#a89aaa;font-size:11px;line-height:1.45;margin:6px 0 0}
+.aud-show-picker{border:1px solid #3b2f42;border-radius:19px;padding:20px;background:#18121e;box-shadow:0 16px 38px #0003}
+.aud-date-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.aud-date-heading h3{margin:0;font-size:17px;letter-spacing:-.3px}.aud-date-heading>span{font-size:12px;color:#a99aac;text-align:right}
+.aud-dates{display:flex;gap:10px;overflow:auto;padding:4px 3px 9px;scrollbar-width:thin;scrollbar-color:#5c3b51 transparent}
+.aud-dates button{min-width:66px;min-height:86px;padding:10px 9px;display:grid;gap:3px;place-content:center;border:1px solid #45384c;border-radius:30px;background:#27212f;color:#c4b8ca;transition:transform .22s,background .2s,border-color .2s}
+.aud-dates button strong{font-size:22px;color:#f8f3f9;line-height:1}.aud-dates button span{font-size:12px}.aud-dates button small{font-size:10px}.aud-dates button.active{background:linear-gradient(140deg,#f94567,#9f1c46);color:#fff;border-color:#f47b94;box-shadow:0 8px 20px #f63f5742}
+.aud-dates button:hover:not(:disabled),.aud-times button:hover:not(:disabled){transform:translateY(-2px);border-color:#ff7b98}
+.aud-times{display:flex;gap:9px;flex-wrap:wrap;margin:11px 0}.aud-times button{border:1px solid #514157;background:#2b2433;color:#e9dfe9;padding:10px 14px;border-radius:11px;font-size:13px;font-weight:700;transition:transform .2s,border-color .2s,background .2s}.aud-times button span{font-size:9px;color:#bfaec6;margin-left:4px}.aud-times button.active{border-color:#f35e80;background:#64243e;color:#fff}.aud-times button.active span{color:#f6c4d3}
+.aud-summary{background:linear-gradient(155deg,#241929,#17121e);border:1px solid #51344a;border-radius:22px;padding:16px;position:sticky;top:94px;box-shadow:0 20px 62px #0006;overflow:hidden}
+.aud-summary-detail{display:flex;flex-direction:column;gap:14px}
+.aud-summary-art{height:108px;border-radius:13px;background-size:cover;background-position:center 40%;background-color:#452939;outline:1px solid #8e5d7330}
+.aud-summary-info h2{font-size:24px;letter-spacing:-.5px;line-height:1.1;margin:5px 0 10px}
+.aud-summary-info p,.aud-summary-seats p{color:#c4b7c9;font-size:12px;line-height:1.45;margin:4px 0}
+.aud-summary-seats{border-block:1px solid #3d3044;padding:14px 0}.aud-summary-seats h3{font-size:14px;margin:0 0 10px}
+.aud-seat-tags{display:flex;flex-wrap:wrap;gap:6px}.aud-seat-tags>span{border:1px solid #974861;background:#492238;color:#ffadbf;font-size:12px;border-radius:6px;padding:6px 9px}
+.aud-price-list{display:grid;gap:9px}.aud-price-list>div{display:flex;justify-content:space-between;gap:12px;color:#c5b7ca;font-size:12px}.aud-price-list strong{color:#f7edf9}
+.aud-pay{margin-top:18px;display:grid;gap:13px}
+.aud-total{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:3px;color:#bfb3c6;font-size:12px}.aud-total>span{grid-column:1/-1}.aud-total strong{color:#fff;font-size:29px;line-height:1.2;letter-spacing:-1px}.aud-total small{color:#a89aaf;text-align:right;font-size:11px}
+.aud-checkout{width:100%;min-height:49px;font-size:13px;background:linear-gradient(130deg,#f94868,#c92750)!important;box-shadow:0 12px 28px #e2335d34!important}
+.aud-summary-note{color:#a89aad;font-size:11px;line-height:1.5;margin:12px 0 1px}
+.aud-mobile-ids{display:none}
+@keyframes aud-ambient{from{opacity:.38;transform:scale(.97)}to{opacity:.72;transform:scale(1.04)}}
+@keyframes aud-seat-pop{0%{transform:scale(.88)}65%{transform:scale(1.13)}100%{transform:scale(1)}}
+@media(max-width:1000px){.auditorium-layout{grid-template-columns:minmax(0,1fr) minmax(240px,275px);gap:16px}.aud-map{--aud-seat-size:clamp(26px,3vw,38px)}.aud-seat-row{grid-template-columns:16px minmax(0,1fr) 20px minmax(0,1fr) 16px;gap:4px}.aud-summary{padding:13px}}
+@media(max-width:760px){.auditorium-layout{display:block}.auditorium-main{gap:14px}.auditorium-page{padding-bottom:110px}.aud-theater{padding:19px 12px 15px;border-radius:20px}.aud-heading{align-items:flex-start;flex-wrap:wrap;gap:10px;padding-bottom:16px}.aud-heading h1{font-size:33px}.aud-heading .aud-movie-name{font-size:17px}.aud-heading p{font-size:12px}.aud-refresh{padding:8px 12px}.aud-summary{position:fixed;inset:auto 0 0;z-index:10;border-radius:18px 18px 0 0;border-bottom:0;padding:12px 16px max(13px,env(safe-area-inset-bottom));backdrop-filter:blur(18px);background:#211726ef;box-shadow:0 -10px 45px #0009}.aud-summary-detail,.aud-summary-note{display:none}.aud-pay{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px;align-items:center;margin:0}.aud-total{grid-template-columns:auto 1fr;column-gap:5px}.aud-total>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.aud-total strong{font-size:26px}.aud-total small{text-align:left;font-size:10px}.aud-mobile-ids{display:inline}.aud-checkout{font-size:12px;min-height:44px;padding:10px;gap:5px;line-height:1.2}.aud-map{--aud-seat-size:clamp(23px,5.8vw,36px);--aud-gap:4px;min-width:318px;gap:8px}.aud-seat-row{grid-template-columns:13px minmax(0,1fr) 14px minmax(0,1fr) 13px;gap:3px;min-height:var(--aud-seat-size)}.aud-seat{border-radius:7px 7px 5px 5px;font-size:10px}.aud-map.zoomed .aud-seat{border-radius:11px 11px 7px 7px;font-size:12px}.aud-map.zoomed{--aud-seat-size:42px;--aud-gap:9px}.aud-map.zoomed .aud-seat-row{grid-template-columns:18px minmax(0,1fr) 38px minmax(0,1fr) 18px;gap:6px}.aud-row-label{font-size:10px}.aud-show-picker{padding:16px 13px}.aud-dates button{min-width:56px;min-height:79px;padding:8px}.aud-progress{font-size:10px;gap:5px}.aud-progress i{width:12px}.aud-back{padding:8px 10px;font-size:11px}.aud-screen-caption{font-size:9px;letter-spacing:1.6px}.aud-inventory-bar{font-size:11px}.aud-legend{font-size:11px;gap:13px}}
+@media(prefers-reduced-motion:reduce){.auditorium-page *, .auditorium-page *:before, .auditorium-page *:after{animation:none!important;transition:none!important}}
+/* Keep the mobile checkout bar pinned to the viewport, not an animated ancestor. */
+.cine .shell:has(.auditorium-page){animation:none}

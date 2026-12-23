@@ -17,7 +17,8 @@ export const upcomingMovies=[
   {title:'Spider-Man: Beyond the Spider-Verse',year:2027,genre:'Animation · Superhero',language:'English',release:'June 18, 2027',lastDate:'2027-06-18',description:'Miles Morales returns for the next chapter of his multiverse adventure.',cast:'Shameik Moore · Hailee Steinfeld · Oscar Isaac',video:'pDFKv81BxFU',color:'#59354d',publisher:'Sony Pictures',format:'Official trailer'},
   {title:'Shrek 5',year:2027,genre:'Animation · Comedy',language:'English',release:'Summer 2027',lastDate:'2027-08-31',description:'Shrek, Fiona and Donkey return for another fairy-tale adventure.',cast:'Mike Myers · Eddie Murphy · Cameron Diaz · Zendaya',video:'MT6oamBs4Pg',color:'#3d5733',publisher:'Universal Pictures',format:'Official teaser'}
 ];
-const highlights = [streamingMovies[0], streamingMovies[1], streamingMovies[2]];
+const upcomingNow = () => upcomingMovies.filter(m=>m.lastDate>=new Date().toISOString().slice(0,10));
+const highlights = [...upcomingNow(), ...streamingMovies.slice(0,3)];
 const thumbnail = (movie, quality) => 'https://i.ytimg.com/vi/' + movie.video + '/' + quality + '.jpg';
 const netflixUrl = movie => 'https://www.netflix.com/in/title/' + movie.netflix;
 const youtubeUrl = movie => 'https://www.youtube.com/watch?v=' + movie.video;
@@ -45,20 +46,20 @@ export function Spotlight({onTrailer,onBook,bookingBusy=false,suspended=false}) 
     return ()=>clearInterval(timer);
   },[reduced,paused,interacting,index,suspended]);
   const step=delta=>setIndex(i=>(i+delta+highlights.length)%highlights.length);
-  return <section className="spotlight" aria-label="Featured streaming movies"
+  return <section className="spotlight" aria-label="Featured movies"
     onMouseEnter={()=>setInteracting(true)} onMouseLeave={()=>setInteracting(false)}
     onFocus={()=>setInteracting(true)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setInteracting(false);}}>
     <div className="spotlight-frame" key={film.video} style={{backgroundColor:film.color}}>
       <TrailerImage movie={film} hero/>
       <div className="spotlight-shade"/>
       <div className="spotlight-content">
-        <div className="spotlight-kicker"><span className="glowing-dot"/> STREAMING SPOTLIGHT <span className="spotlight-divider"/> Netflix</div>
-        <h1>{film.title}<span aria-hidden="true">.</span></h1>
-        <div className="spotlight-meta">{film.year}<span>•</span>{film.genre}<span>•</span>{film.language}</div>
+        <div className="spotlight-kicker"><span className="glowing-dot"/> {film.release?"COMING SOON":"STREAMING SPOTLIGHT"} <span className="spotlight-divider"/> {film.publisher||"Netflix"}</div>
+        <h1 className={film.title.length>24?"long-title":""}>{film.title}<span aria-hidden="true">.</span></h1>
+        <div className="spotlight-meta">{film.release||film.year}<span>•</span>{film.genre}<span>•</span>{film.language}</div>
         <p>{film.description}</p>
         <div className="spotlight-actions">
-          <button className="primary trailer-cta" onClick={()=>onTrailer(film)}><span aria-hidden="true">▶</span> Watch trailer</button>
-          {film.bookingId?<button type="button" className="glass-link book-spotlight" disabled={bookingBusy} onClick={()=>onBook(film)}>Book Tickets <span aria-hidden="true">↗</span></button>:<a className="glass-link" href="#cinema-showing">Explore cinema tickets <span aria-hidden="true">↘</span></a>}
+          <button className="primary trailer-cta" onClick={()=>onTrailer(film)}><span aria-hidden="true">▶</span> {film.format==="Official teaser"?"Watch teaser":"Watch trailer"}</button>
+          {film.bookingId?<button type="button" className="glass-link book-spotlight" disabled={bookingBusy} onClick={()=>onBook(film)}>Book Tickets <span aria-hidden="true">↗</span></button>:<a className="glass-link" href={film.release?"#coming-soon":"#cinema-showing"}>{film.release?"Explore upcoming movies":"Explore cinema tickets"} <span aria-hidden="true">↘</span></a>}
         </div>
         {film.bookingId&&<span className="spotlight-demo-note">Demo cinema booking · no real admission</span>}
       </div>
@@ -101,8 +102,7 @@ export function StreamingShelf({onTrailer,onBook,bookingBusy=false}) {
 }
 
 export function ComingSoon({onTrailer}) {
-  const today=new Date().toISOString().slice(0,10);
-  const list=upcomingMovies.filter(m=>m.lastDate>=today);
+  const list=upcomingNow();
   return <section className="streaming-section upcoming-section" id="coming-soon">
     <div className="sectionhead"><div><div className="eyebrow"><span className="glowing-dot"/> THE NEXT BIG SCREEN</div><h2>Coming Soon</h2><p>Preview upcoming theatrical releases and watch the official trailers.</p></div></div>
     {list.length?<div className="stream-grid">{list.map((film,i)=><article key={film.video} className="stream-card upcoming-card" style={{'--delay':i*55+'ms','--film-color':film.color}}>

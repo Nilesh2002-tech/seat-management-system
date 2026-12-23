@@ -14,3 +14,9 @@ The React-only update adds an animated, manually controllable streaming spotligh
 The Gray Man is intentionally enabled for demo booking through its explicit movie ID (the-gray-man). Its simulated showtimes use screen 7 at each fictional cinema; the six original movies stay assigned to screens 1–6 by stable IDs. The migration only adds the movie, screens and seat inventory with ON CONFLICT DO NOTHING; it does not change or delete existing shows, holds or bookings. The streaming hero, gallery card and trailer modal route to this movie’s own showtimes.
 
 The Coming Soon section includes studio-announced releases, official trailers/teasers and release windows; regional dates may vary. It hides entries after their announced release window and offers no cinema booking for upcoming titles. This is a curated catalog, not a live release feed. All tickets remain simulation-only.
+
+## Auditorium and event discovery
+
+The home spotlight prioritizes upcoming theatrical releases with studio trailers and teasers, followed by streaming titles. Coming Soon appears directly beneath it. The event discovery area offers curated, fictional sports, comedy, music, theatre, workshops, festivals and family experiences with local category filtering and browser-local saved events. All event imagery is illustrative. No real event schedules, ticket inventory or payments are integrated.
+
+The seat view uses a curved cinema-screen visual, color-coded actual seat states, grouped prices, a center aisle, date/showtime controls, an accessible zoomable seat map and responsive booking summary. Changing showtime loads that show's inventory and clears selection. Selecting seats is local until checkout, when the existing backend transaction creates the five-minute hold. No backend or schema changes are needed.

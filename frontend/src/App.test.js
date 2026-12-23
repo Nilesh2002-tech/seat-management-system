@@ -1,4 +1,4 @@
-import {fireEvent,render,screen,within} from '@testing-library/react';
+import {fireEvent,render,screen,within,waitFor} from '@testing-library/react';
 import App from './App';
 
 const demoMovie={id:'demo-1',title:'After the Signal',theme:'signal',genre:'Thriller',certificate:'U/A',language:'English',duration:120,synopsis:'A demo screening.'};
@@ -22,7 +22,7 @@ test('renders independent streaming and cinema catalogs',async()=>{
 test('featured controls and trailer dialog open and close without using cinema APIs',async()=>{
   render(<App/>);
   await screen.findByRole('button',{name:/After the Signal/});
-  fireEvent.click(screen.getByRole('button',{name:'Next featured movie'}));
+  fireEvent.click(screen.getByRole('button',{name:'Show Jaane Jaan'}));
   expect(screen.getByRole('heading',{level:1,name:'Jaane Jaan'})).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button',{name:'Watch trailer',exact:true}));
   const dialog=screen.getByRole('dialog',{name:'Jaane Jaan'});
@@ -58,6 +58,7 @@ test('The Gray Man Book Tickets starts its own showtimes, selects a seat and con
   });
   render(<App/>);
   await screen.findByRole('button',{name:/After the Signal/});
+  fireEvent.click(screen.getByRole('button',{name:'Show The Gray Man'}));
   fireEvent.click(screen.getByRole('button',{name:'Book Tickets',exact:true}));
   expect(await screen.findByRole('heading',{name:'Choose a show'})).toBeInTheDocument();
   expect(screen.getByText(/The Gray Man · English · Pune/)).toBeInTheDocument();
@@ -87,4 +88,47 @@ test('Coming Soon shows upcoming movies and official previews but does not offer
     expect(within(dialog).queryByRole('link',{name:/Netflix/})).not.toBeInTheDocument();
   }
   expect(within(section).queryByRole('button',{name:/Book Tickets/})).not.toBeInTheDocument();
+});
+
+test('event categories filter, open a detail dialog and locally save a demo event',async()=>{
+  window.localStorage.removeItem('cineverse-saved-events');
+  render(<App/>);
+  await screen.findByRole('button',{name:/After the Signal/});
+  const events=screen.getByRole('region',{name:'Live experiences'});
+  fireEvent.click(within(events).getByRole('button',{name:'Comedy',exact:true}));
+  expect(within(events).queryByRole('button',{name:'View City Cricket Showcase'})).not.toBeInTheDocument();
+  fireEvent.click(within(events).getByRole('button',{name:'View Punchline Night'}));
+  const dialog=screen.getByRole('dialog',{name:'Punchline Night'});
+  fireEvent.click(within(dialog).getByRole('button',{name:/Save event/}));
+  expect(JSON.parse(localStorage.getItem('cineverse-saved-events'))).toContain('comedy');
+  expect(within(dialog).getByText(/Tickets are not available/)).toBeInTheDocument();
+  fireEvent.click(within(dialog).getByRole('button',{name:'Close event'}));
+  fireEvent.click(within(events).getByRole('button',{name:/Saved/}));
+  expect(within(events).getByRole('button',{name:'View Punchline Night'})).toBeInTheDocument();
+});
+
+test('showtime switching clears selected seats and uses the new inventory',async()=>{
+  const gray={...demoMovie,id:'the-gray-man',title:'The Gray Man',theme:'grayman'};
+  const show={id:81,title:gray.title,movie_id:gray.id,starts_at:new Date(Date.now()+86400000).toISOString(),cinema:'Aurora Cinemas',screen:'Screen 7',city:'Pune'};
+  const next={...show,id:82,starts_at:new Date(Date.parse(show.starts_at)+3600000).toISOString()};
+  const seat={id:101,row_label:'A',seat_number:1,tier:'Premium',price:350,status:'available'};
+  global.fetch=jest.fn(async url=>{
+    const path=url.split('/api/cinema')[1];
+    const responses={'/movies':[gray],'/movies/the-gray-man/showtimes':[show,next],'/showtimes/81/seats':{show,seats:[seat,{...seat,id:102,seat_number:2,status:'booked'}]},'/showtimes/82/seats':{show:next,seats:[{...seat,id:103}]}};
+    return {ok:true,json:async()=>responses[path]};
+  });
+  render(<App/>);
+  await screen.findByRole('button',{name:/The Gray Man.*Explore movie/});
+  fireEvent.click(screen.getByRole('button',{name:'Show The Gray Man'}));
+  fireEvent.click(screen.getByRole('button',{name:'Book Tickets',exact:true}));
+  await screen.findByRole('heading',{name:'Choose a show'});
+  fireEvent.click(screen.getAllByRole('button',{name:/2D/})[0]);
+  await screen.findByRole('heading',{name:'Select your seats'});
+  expect(screen.getByRole('button',{name:'A2 booked ₹350'})).toBeDisabled();
+  fireEvent.click(screen.getByRole('button',{name:'A1 available ₹350'}));
+  expect(screen.getByRole('button',{name:/Continue to checkout/})).toBeEnabled();
+  fireEvent.click(screen.getAllByRole('button',{name:/2D/})[1]);
+  await waitFor(()=>expect(screen.getByRole('button',{name:'A1 available ₹350'})).toHaveAttribute('aria-pressed','false'));
+  expect(screen.getByRole('button',{name:/Continue to checkout/})).toBeDisabled();
+  expect(global.fetch.mock.calls.some(([url])=>url.endsWith('/showtimes/82/seats'))).toBe(true);
 });

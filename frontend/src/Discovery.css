@@ -127,3 +127,13 @@ a:focus-visible{outline:2px solid #ff758d;outline-offset:3px}
 .upcoming-card .upcoming-date{color:#f5ce8d;font-weight:700;line-height:1.4;margin-top:9px}
 .stream-actions .not-bookable{flex:1;display:grid;place-items:center;text-align:center;color:#aea6b9;font-size:11px;font-weight:650;border:1px solid #42384b;border-radius:7px;padding:7px 6px;background:#201c28}
 @media(max-width:650px){.upcoming-section .stream-grid{grid-template-columns:1fr}.upcoming-section .stream-cover{aspect-ratio:16/9}.upcoming-card .stream-info h3{font-size:18px}}
+.spotlight-content h1.long-title{font-size:clamp(40px,5vw,70px);line-height:1.01}
+.spotlight-content{max-width:min(690px,70%)}
+.upcoming-section{margin-top:40px;border-top:0;padding-top:0}
+@media(max-width:650px){
+  .spotlight-content{max-width:100%}.spotlight-content h1.long-title{font-size:clamp(32px,9.2vw,52px)}
+  .spotlight-tabs{gap:4px}.spotlight-tabs button span{width:11px}.spotlight-tabs button.current span{width:27px}
+  .spotlight-controls{gap:8px}.spotlight-arrows{gap:6px}
+  .upcoming-section .stream-grid{display:grid;grid-auto-flow:column;grid-auto-columns:min(84%,300px);grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;padding:3px 1px 14px}
+  .upcoming-card{scroll-snap-align:start}
+}
