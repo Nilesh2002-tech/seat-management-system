@@ -1,25 +1,14 @@
 const { Pool } = require('pg');
 require('dotenv').config();
 
-// PostgreSQL connection pool
-const pool = new Pool({
-  host: process.env.DB_HOST,
-  port: process.env.DB_PORT,
-  database: process.env.DB_NAME,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  max: 20, // Maximum number of connections
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 2000,
+const pool = new Pool(process.env.DATABASE_URL ? {
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : undefined,
+  max: 10, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000,
+} : {
+  host: process.env.DB_HOST || 'localhost', port: Number(process.env.DB_PORT || 5432),
+  database: process.env.DB_NAME || 'seat_management', user: process.env.DB_USER || 'postgres', password: process.env.DB_PASSWORD,
+  max: 10, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000,
 });
-
-// Test database connection
-pool.on('connect', () => {
-  console.log('Connected to PostgreSQL database');
-});
-
-pool.on('error', (err) => {
-  console.error('Database connection error:', err);
-});
-
+pool.on('error', err => console.error('Unexpected PostgreSQL pool error:', err));
 module.exports = pool;
