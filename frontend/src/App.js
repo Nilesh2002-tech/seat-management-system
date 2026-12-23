@@ -1,66 +1,9 @@
-import React, { useState, useEffect } from 'react';
-
-function App() {
-  const [seats, setSeats] = useState([]);
-  const [selectedSeats, setSelectedSeats] = useState([]);
-
-  useEffect(() => {
-    fetch('http://localhost:3004/api/seats')
-      .then(res => res.json())
-      .then(data => setSeats(data.data.seats))
-      .catch(err => console.error(err));
-  }, []);
-
-  const handleSeatClick = (seat) => {
-    if (seat.status !== 'available') return;
-    
-    setSelectedSeats(prev => 
-      prev.includes(seat.id) 
-        ? prev.filter(id => id !== seat.id)
-        : [...prev, seat.id]
-    );
-  };
-
-  return (
-    <div style={{padding: '20px'}}>
-      <h1>🎭 Seat Booking</h1>
-      <p>Selected: {selectedSeats.length} seats</p>
-      
-      <div style={{display: 'grid', gap: '10px', maxWidth: '600px'}}>
-        {['A','B','C','D','E','F','G','H','I','J'].map(row => (
-          <div key={row} style={{display: 'flex', gap: '5px', alignItems: 'center'}}>
-            <span style={{width: '20px', fontWeight: 'bold'}}>{row}</span>
-            {seats.filter(s => s.row_label === row).map(seat => (
-              <button
-                key={seat.id}
-                onClick={() => handleSeatClick(seat)}
-                style={{
-                  width: '30px',
-                  height: '30px',
-                  fontSize: '10px',
-                  backgroundColor: 
-                    seat.status === 'booked' ? '#f44336' :
-                    selectedSeats.includes(seat.id) ? '#2196f3' : '#4caf50',
-                  color: 'white',
-                  border: 'none',
-                  borderRadius: '4px',
-                  cursor: seat.status === 'available' ? 'pointer' : 'not-allowed'
-                }}
-                disabled={seat.status !== 'available'}
-              >
-                {seat.seat_number}
-              </button>
-            ))}
-          </div>
-        ))}
-      </div>
-      
-      <div style={{marginTop: '20px'}}>
-        <div>🟢 Available 🔵 Selected 🔴 Booked</div>
-        <div>Total seats: {seats.length}</div>
-      </div>
-    </div>
-  );
-}
-
-export default App;
+import React,{useCallback,useEffect,useMemo,useState} from 'react';
+import ApiService from './services/api'; import SeatMap from './components/SeatMap'; import BookingForm from './components/BookingForm'; import './App.css';
+function App(){const [seats,setSeats]=useState([]),[selectedSeats,setSelectedSeats]=useState([]),[loading,setLoading]=useState(true),[booking,setBooking]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const loadSeats=useCallback(async()=>{try{setError('');const r=await ApiService.getSeats();setSeats(r.data.seats||[]);}catch(e){setError(e.message||'Unable to load seats. Please refresh.');}finally{setLoading(false);}},[]);
+ useEffect(()=>{loadSeats();},[loadSeats]); const ids=useMemo(()=>selectedSeats.map(s=>s.id),[selectedSeats]);
+ const onSeatClick=seat=>{setNotice('');setSelectedSeats(prev=>prev.some(s=>s.id===seat.id)?prev.filter(s=>s.id!==seat.id):[...prev,seat]);};
+ const onBooking=async form=>{if(!selectedSeats.length)return;setBooking(true);setError('');setNotice('');const session='web-'+Date.now()+'-'+Math.random().toString(36).slice(2);try{const user=await ApiService.createUser(form);await ApiService.lockSeats(ids,session);const result=await ApiService.createBooking(user.id,ids,session);setSelectedSeats([]);await loadSeats();setNotice('Booking confirmed. Reference: '+result.data.bookingReference);}catch(e){setError(e.message||'Booking failed. Please try again.');await loadSeats();}finally{setBooking(false);}};
+ return <main className="App" style={{maxWidth:1100,margin:'0 auto',padding:24}}><header style={{textAlign:'center',marginBottom:24}}><h1>🎭 Event Seat Booking</h1><p>Select your seats and complete your booking.</p></header>{error&&<div role="alert" style={{background:'#fee2e2',color:'#991b1b',padding:12,borderRadius:8,marginBottom:16}}>{error}</div>}{notice&&<div role="status" style={{background:'#dcfce7',color:'#166534',padding:12,borderRadius:8,marginBottom:16}}>{notice}</div>}{loading?<p>Loading seat availability…</p>:<><SeatMap seats={seats} selectedSeats={ids} onSeatClick={onSeatClick}/><BookingForm selectedSeats={selectedSeats} onBookingSubmit={onBooking} loading={booking}/></>}<button type="button" onClick={loadSeats} disabled={loading||booking} style={{display:'block',margin:'20px auto',padding:'10px 18px'}}>Refresh availability</button></main>;
+} export default App;
