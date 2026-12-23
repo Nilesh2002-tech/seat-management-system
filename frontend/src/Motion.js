@@ -43,35 +43,55 @@ export function useCinemaMotion(view){
         mutation.observe(node,{childList:true,subtree:true});
       }
     }
-    // Mouse-only tilt, batched into a single animation frame; no React state on movement.
-    let active=null,frame=0,pointer;
-    const clear=()=>{
-      if(active){active.classList.remove('motion-hover');active.style.removeProperty('--tilt-x');active.style.removeProperty('--tilt-y');active.style.removeProperty('--light-x');active.style.removeProperty('--light-y');active=null;}
+    // One frame updates only the active card, hero parallax and reading progress.
+    let active=null,hero=null,frame=0,pointer=null,needsScroll=true;
+    const clearCard=()=>{
+      if(active){active.classList.remove('motion-hover');['--tilt-x','--tilt-y','--light-x','--light-y'].forEach(key=>active.style.removeProperty(key));active=null;}
+    };
+    const clearHero=()=>{
+      if(hero){hero.style.removeProperty('--hero-x');hero.style.removeProperty('--hero-y');hero.style.removeProperty('--hero-glow-x');hero.style.removeProperty('--hero-glow-y');hero=null;}
+    };
+    const point=(element)=>{
+      const rect=element.getBoundingClientRect();
+      if(!rect.width||!rect.height||!pointer)return null;
+      return [Math.max(0,Math.min(1,(pointer.x-rect.left)/rect.width)),Math.max(0,Math.min(1,(pointer.y-rect.top)/rect.height))];
     };
     const update=()=>{
       frame=0;
-      if(!active||!pointer)return;
-      const rect=active.getBoundingClientRect();
-      if(!rect.width||!rect.height)return;
-      const x=Math.max(0,Math.min(1,(pointer.x-rect.left)/rect.width));
-      const y=Math.max(0,Math.min(1,(pointer.y-rect.top)/rect.height));
-      active.style.setProperty('--tilt-x',((.5-y)*8).toFixed(2)+'deg');
-      active.style.setProperty('--tilt-y',((x-.5)*9).toFixed(2)+'deg');
-      active.style.setProperty('--light-x',(x*100).toFixed(1)+'%');
-      active.style.setProperty('--light-y',(y*100).toFixed(1)+'%');
+      if(needsScroll){
+        const distance=document.documentElement.scrollHeight-window.innerHeight;
+        node.style.setProperty('--scroll-progress',distance>0?String(Math.max(0,Math.min(1,window.scrollY/distance))):'0');
+        needsScroll=false;
+      }
+      if(active){
+        const xy=point(active);
+        if(xy){const [x,y]=xy;active.style.setProperty('--tilt-x',((.5-y)*11).toFixed(2)+'deg');active.style.setProperty('--tilt-y',((x-.5)*13).toFixed(2)+'deg');active.style.setProperty('--light-x',(x*100).toFixed(1)+'%');active.style.setProperty('--light-y',(y*100).toFixed(1)+'%');}
+      }
+      if(hero){
+        const xy=point(hero);
+        if(xy){const [x,y]=xy;hero.style.setProperty('--hero-x',((x-.5)*-22).toFixed(1)+'px');hero.style.setProperty('--hero-y',((y-.5)*-14).toFixed(1)+'px');hero.style.setProperty('--hero-glow-x',(x*100).toFixed(1)+'%');hero.style.setProperty('--hero-glow-y',(y*100).toFixed(1)+'%');}
+      }
     };
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
     const move=e=>{
       if(e.pointerType!=='mouse')return;
       const card=e.target.closest?.(cardSelector);
-      if(card!==active){clear();active=card;if(active)active.classList.add('motion-hover');}
-      if(!active)return;
+      const feature=e.target.closest?.('.spotlight');
+      if(card!==active){clearCard();active=card;if(active)active.classList.add('motion-hover');}
+      if(feature!==hero){clearHero();hero=feature;}
+      if(!active&&!hero)return;
       pointer={x:e.clientX,y:e.clientY};
-      if(!frame)frame=requestAnimationFrame(update);
+      schedule();
     };
-    const leave=()=>{clear();if(frame)cancelAnimationFrame(frame);frame=0;};
+    const scroll=()=>{needsScroll=true;schedule();};
+    const leave=()=>{clearCard();clearHero();pointer=null;};
     node.addEventListener('pointermove',move,{passive:true});
     node.addEventListener('pointerleave',leave);
-    return()=>{observer?.disconnect();mutation?.disconnect();node.removeEventListener('pointermove',move);node.removeEventListener('pointerleave',leave);leave();};
+    window.addEventListener('scroll',scroll,{passive:true});
+    window.addEventListener('resize',scroll,{passive:true});
+    schedule();
+    return()=>{observer?.disconnect();mutation?.disconnect();node.removeEventListener('pointermove',move);node.removeEventListener('pointerleave',leave);window.removeEventListener('scroll',scroll);window.removeEventListener('resize',scroll);leave();if(frame)cancelAnimationFrame(frame);node.style.removeProperty('--scroll-progress');};
+
   },[view,enabled]);
   return {root,enabled,reduced,toggle};
 }

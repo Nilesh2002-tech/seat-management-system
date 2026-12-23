@@ -68,7 +68,9 @@ export function Spotlight({onTrailer,onBook,bookingBusy=false,suspended=false,mo
     </div>
     <div className="spotlight-timeline" aria-hidden="true">{playing&&<span key={film.video}/>}</div>
     <div className="spotlight-controls" aria-label="Featured movie controls">
-      <div className="spotlight-tabs">{highlights.map((m,i)=><button type="button" key={m.video} className={i===index?'current':''} aria-label={'Show '+m.title} aria-pressed={index===i} onClick={()=>setIndex(i)}><span/></button>)}</div>
+      <div className="spotlight-tabs" aria-label="Choose a featured movie">{highlights.map((m,i)=><button type="button" key={m.video} className={i===index?'current':''} aria-label={'Show '+m.title} aria-pressed={index===i} title={m.title} onClick={()=>setIndex(i)} style={{'--film-color':m.color}}>
+        <img className="filmstrip-thumb" src={thumbnail(m,'mqdefault')} alt="" loading="eager" decoding="async" onError={e=>{e.currentTarget.style.visibility='hidden';}}/><span className="filmstrip-indicator"/>
+      </button>)}</div>
       <div className="spotlight-arrows"><button type="button" onClick={()=>step(-1)} aria-label="Previous featured movie">‹</button><button type="button" onClick={()=>step(1)} aria-label="Next featured movie">›</button>{!reduced&&motionEnabled&&<button type="button" onClick={()=>setPaused(v=>!v)} aria-label={paused?'Play slideshow':'Pause slideshow'}>{paused?'▶':'Ⅱ'}</button>}</div>
     </div>
   </section>;

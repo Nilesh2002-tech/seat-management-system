@@ -113,3 +113,85 @@
 @media(prefers-reduced-motion:reduce){.cine *, .cine *::before,.cine *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.projector-light,.film-dust,.spotlight-timeline,.ticket-burst i{display:none}}
 @media(max-width:650px){.cinema-ambience i{width:110vw;height:110vw;filter:blur(14px)}.motion-rich .spotlight-image{animation:hero-travel-mobile 7.5s ease-out both}.film-dust i:nth-child(n+7){display:none}@keyframes hero-travel-mobile{from{opacity:.6;transform:scale(1.06)}16%{opacity:1}to{opacity:1;transform:scale(1.015)}}}
 @media print{.cinema-ambience,.ticket-burst,.hold-meter,.projector-light,.film-dust{display:none!important}.cine *{animation:none!important;transition:none!important}}
+
+/* Cinema premiere motion: navigable filmstrip, lightweight depth, and visual feedback. */
+.cine .nav:after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:linear-gradient(90deg,#df2b53,#ff8e92,#ffd5ad);transform:scaleX(var(--scroll-progress,0));transform-origin:left;pointer-events:none;z-index:1}
+.motion-quiet .nav:after{display:none}
+.motion-rich .brandmark{animation:premiere-mark .75s var(--motion) both}
+@keyframes premiere-mark{0%{scale:.72;rotate:-13deg;opacity:.6}65%{scale:1.1;rotate:4deg}100%{scale:1;rotate:0deg;opacity:1}}
+
+/* The filmstrip remains manually usable even when all motion is disabled. */
+.spotlight{--hero-x:0px;--hero-y:0px;--hero-glow-x:72%;--hero-glow-y:30%}
+.spotlight-tabs{gap:7px;max-width:100%}
+.spotlight-tabs button{width:clamp(54px,6.25vw,90px);height:49px;position:relative;overflow:hidden;isolation:isolate;border:1px solid #ffffff4c;border-radius:8px;background:var(--film-color,#302536);padding:0;flex-shrink:0;opacity:.72;transition:opacity .32s,transform .32s var(--motion),border-color .32s,box-shadow .32s}
+.filmstrip-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.86;z-index:-1}
+.spotlight-tabs button .filmstrip-indicator{position:absolute;left:0;right:0;bottom:0;height:3px;width:100%;border-radius:0;background:transparent;box-shadow:none;transform:scaleX(0);transform-origin:left}
+.spotlight-tabs button.current{opacity:1;border-color:#ff9ca9;box-shadow:0 0 16px #ff426850;transform:translateY(-3px)}
+.spotlight-tabs button.current .filmstrip-indicator{width:100%;background:#ff6883;transform:scaleX(1)}
+.spotlight-tabs button:hover,.spotlight-tabs button:focus-visible{opacity:1;border-color:#ffc9d0}
+.motion-rich .spotlight-tabs button.current .filmstrip-indicator{animation:premiere-track .42s var(--motion) both}
+@keyframes premiere-track{from{transform:scaleX(.1)}to{transform:scaleX(1)}}
+.motion-rich .spotlight-frame:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(100deg,#14131b 5%,#35192e 55%,#6a2d43 83%,transparent 100%);transform-origin:right;animation:premiere-curtain .68s cubic-bezier(.22,.9,.25,1) both}
+@keyframes premiere-curtain{0%{transform:scaleX(1);opacity:.78}100%{transform:scaleX(0);opacity:0}}
+.motion-rich .spotlight-content h1{animation:premiere-title .85s .12s var(--motion) both}
+@keyframes premiere-title{0%{opacity:.2;transform:translate3d(-15px,20px,0);filter:blur(5px)}100%{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}}
+.motion-rich .spotlight-image{translate:var(--hero-x) var(--hero-y);transition:translate .45s var(--motion);animation:premiere-pan 7.5s ease-out both}
+@keyframes premiere-pan{0%{opacity:.7;transform:scale(1.16)}15%{opacity:1}100%{opacity:1;transform:scale(1.055)}}
+.motion-rich .spotlight-shade:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at var(--hero-glow-x) var(--hero-glow-y),#f99baf16 0%,transparent 52%);pointer-events:none}
+.motion-rich .spotlight-kicker .glowing-dot{animation:premiere-dot 2.7s ease-in-out infinite}
+@keyframes premiere-dot{0%,100%{box-shadow:0 0 9px #ff688e}50%{box-shadow:0 0 7px 4px #ff688e44}}
+@media(min-width:651px){.spotlight{min-height:540px}.spotlight-content{padding-bottom:109px}}
+@media(min-width:651px) and (max-width:850px){.spotlight-tabs button{width:48px;height:36px}.spotlight-controls{gap:10px;right:20px}}
+@media(max-width:650px){
+  .spotlight-tabs{gap:4px;flex:1;min-width:0}
+  .spotlight-tabs button{width:22px;height:30px;border:0;border-radius:999px;opacity:1;background:transparent}
+  .spotlight-tabs button:before{content:"";position:absolute;inset:12px 3px;border-radius:999px;background:#ffffff48}
+  .spotlight-tabs button.current{width:28px;background:transparent;transform:none;box-shadow:none}
+  .spotlight-tabs button.current:before{background:#ff6883}
+  .spotlight-tabs button .filmstrip-thumb,.spotlight-tabs button .filmstrip-indicator{display:none}
+  .motion-rich .spotlight-image{translate:0 0;animation:premiere-pan-mobile 7.5s ease-out both}
+  @keyframes premiere-pan-mobile{from{opacity:.8;transform:scale(1.10)}to{opacity:1;transform:scale(1.025)}}
+}
+
+/* Reveal headings and artwork in separate layers; keep interaction targets stable. */
+.motion-rich .sectionhead h2{position:relative;width:fit-content}
+.motion-rich .sectionhead h2:after{content:"";position:absolute;bottom:-5px;left:0;height:2px;width:min(70px,55%);border-radius:3px;background:linear-gradient(90deg,#ff718b,transparent);transform-origin:left;transform:scaleX(1)}
+.motion-rich .sectionhead.motion-entered h2:after{animation:premiere-underline .68s .15s var(--motion) both}
+@keyframes premiere-underline{from{transform:scaleX(0);opacity:.2}to{transform:scaleX(1);opacity:1}}
+.motion-rich .stream-card.motion-entered .stream-image,.motion-rich .event-card.motion-entered .event-cover img{animation:premiere-card-art .95s var(--motion) both;animation-delay:min(var(--delay,0ms),240ms)}
+@keyframes premiere-card-art{from{scale:1.14;opacity:.7}to{scale:1;opacity:1}}
+.motion-rich .stream-card.motion-entered .stream-info,.motion-rich .event-card.motion-entered .event-cover-content{animation:premiere-card-copy .8s var(--motion) both;animation-delay:min(calc(var(--delay,0ms) + 100ms),320ms)}
+@keyframes premiere-card-copy{from{opacity:.4;translate:0 12px}to{opacity:1;translate:0 0}}
+@media(hover:hover) and (pointer:fine){
+  .motion-rich .motion-hover.stream-card .stream-image,.motion-rich .motion-hover.event-card .event-cover img{transform:scale(1.105) translate(calc((var(--light-x,50%) - 50%)*.08),calc((var(--light-y,50%) - 50%)*.08))}
+  .motion-rich .stream-cover:focus-visible .play-circle,.motion-rich .stream-cover:hover .play-circle{animation:premiere-play .6s var(--motion)}
+  @keyframes premiere-play{0%{scale:1}55%{scale:1.13}100%{scale:1}}
+}
+.motion-rich .primary:not(:disabled):not(.trailer-cta){position:relative;isolation:isolate;overflow:hidden}
+.motion-rich .primary:not(:disabled):not(.trailer-cta):before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(112deg,transparent 20%,#ffffff35 49%,transparent 78%);transform:translateX(-110%);transition:transform .6s var(--motion)}
+.motion-rich .primary:not(:disabled):not(.trailer-cta):hover:before,.motion-rich .primary:not(:disabled):not(.trailer-cta):focus-visible:before{transform:translateX(110%)}
+.motion-rich .event-categories button[aria-pressed=true],.motion-rich .stream-filters button.active,.motion-rich .filters button.selected-filter,.motion-rich .dates button.chosen-date{animation:premiere-select .35s var(--motion) both}
+@keyframes premiere-select{0%{scale:.92}60%{scale:1.04}100%{scale:1}}
+
+/* The auditorium opens like a theater: light and staggered rows, no moving checkout layout. */
+.motion-rich .aud-screen-image{animation:premiere-screen .95s var(--motion) both}
+@keyframes premiere-screen{from{opacity:.35;filter:brightness(.65);scale:.97}to{opacity:1;filter:brightness(1);scale:1}}
+.motion-rich .aud-screen-beam{animation:premiere-beam 5s ease-in-out infinite alternate}
+@keyframes premiere-beam{from{opacity:.5;transform:scale(.95)}to{opacity:.85;transform:scale(1.08)}}
+.motion-rich .aud-tier{animation:premiere-tier .7s var(--motion) both}
+@keyframes premiere-tier{from{opacity:.35;scale:.98}to{opacity:1;scale:1}}
+.motion-rich .aud-summary-art{animation:premiere-summary-art .75s var(--motion) both}
+@keyframes premiere-summary-art{from{opacity:.35;filter:brightness(.7)}to{opacity:1;filter:brightness(1)}}
+.motion-rich .aud-dates button.active,.motion-rich .aud-times button.active{animation:premiere-select .35s var(--motion) both}
+.motion-rich .aud-checkout:not(:disabled){animation:premiere-checkout 1.2s var(--motion) 2}
+@keyframes premiere-checkout{0%,100%{outline:0 solid #ff6d8b00}50%{outline:4px solid #ff6d8b38}}
+.motion-rich .ticket-celebrate .ticket-top:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,#ffd7c52a 46%,transparent 70%);pointer-events:none;animation:premiere-ticket-light 1.8s .25s ease-out both}
+@keyframes premiere-ticket-light{from{transform:translateX(-110%)}to{transform:translateX(110%)}}
+.motion-rich .video-wrap,.motion-rich .event-dialog-image{animation:premiere-video .55s var(--motion) both}
+@keyframes premiere-video{from{opacity:.55;scale:.985}to{opacity:1;scale:1}}
+.motion-quiet .spotlight-frame:after,.motion-quiet .spotlight-shade:after{display:none}
+.motion-quiet .spotlight-tabs button.current{transform:none}
+@media(prefers-reduced-motion:reduce){.cine .nav:after,.spotlight-frame:after,.spotlight-shade:after{display:none!important}.spotlight-image{translate:0 0!important}.spotlight-tabs button.current{transform:none!important}}
+@media print{.cine .nav:after,.spotlight-frame:after,.spotlight-shade:after,.ticket-top:after{display:none!important}}
+
+@media(max-width:350px){.spotlight-tabs button{width:17px}.spotlight-tabs button.current{width:24px}.spotlight-tabs{gap:3px}}

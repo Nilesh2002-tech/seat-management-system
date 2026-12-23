@@ -166,3 +166,19 @@ test('system reduced motion takes precedence over the optional animations',async
     expect(document.querySelector('.spotlight-timeline span')).not.toBeInTheDocument();
   }finally{window.matchMedia=original;}
 });
+
+
+test('featured filmstrip uses trailer thumbnails and supports manual navigation',async()=>{
+  render(<App/>);
+  await screen.findByRole('button',{name:/After the Signal/});
+  const featured=screen.getByRole('region',{name:'Featured movies'});
+  const gray=within(featured).getByRole('button',{name:'Show The Gray Man'});
+  expect(gray.querySelector('img')).toHaveAttribute('src',expect.stringContaining('c1ICmUAe92E'));
+  fireEvent.click(gray);
+  expect(gray).toHaveAttribute('aria-pressed','true');
+  fireEvent.click(within(featured).getByRole('button',{name:'Next featured movie'}));
+  expect(gray).toHaveAttribute('aria-pressed','false');
+  expect(within(featured).getByRole('heading',{level:1,name:'Jaane Jaan'})).toBeInTheDocument();
+  fireEvent.click(within(featured).getByRole('button',{name:'Previous featured movie'}));
+  expect(gray).toHaveAttribute('aria-pressed','true');
+});
