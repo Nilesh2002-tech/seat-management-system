@@ -29,7 +29,7 @@ function TrailerImage({movie, hero=false}) {
     onError={e=>{const img=e.currentTarget;if(!img.dataset.fallback){img.dataset.fallback='true';img.src=thumbnail(movie,'hqdefault');}else{img.style.visibility='hidden';}}}/>;
 }
 
-export function Spotlight({onTrailer,onBook,bookingBusy=false,suspended=false}) {
+export function Spotlight({onTrailer,onBook,bookingBusy=false,suspended=false,motionEnabled=true}) {
   const [index,setIndex]=useState(0), [paused,setPaused]=useState(false), [interacting,setInteracting]=useState(false), [reduced,setReduced]=useState(false);
   const film=highlights[index];
   useEffect(()=>{
@@ -41,10 +41,11 @@ export function Spotlight({onTrailer,onBook,bookingBusy=false,suspended=false}) 
     return ()=>media.removeEventListener?.('change',change);
   },[]);
   useEffect(()=>{
-    if(reduced||paused||interacting||suspended)return;
+    if(reduced||paused||interacting||suspended||!motionEnabled)return;
     const timer=setInterval(()=>setIndex(i=>(i+1)%highlights.length),7500);
     return ()=>clearInterval(timer);
-  },[reduced,paused,interacting,index,suspended]);
+  },[reduced,paused,interacting,index,suspended,motionEnabled]);
+  const playing=motionEnabled&&!reduced&&!paused&&!interacting&&!suspended;
   const step=delta=>setIndex(i=>(i+delta+highlights.length)%highlights.length);
   return <section className="spotlight" aria-label="Featured movies"
     onMouseEnter={()=>setInteracting(true)} onMouseLeave={()=>setInteracting(false)}
@@ -52,6 +53,7 @@ export function Spotlight({onTrailer,onBook,bookingBusy=false,suspended=false}) 
     <div className="spotlight-frame" key={film.video} style={{backgroundColor:film.color}}>
       <TrailerImage movie={film} hero/>
       <div className="spotlight-shade"/>
+      <div className="projector-light" aria-hidden="true"/><div className="film-dust" aria-hidden="true">{Array.from({length:12},(_,i)=><i key={i} style={{"--x":(9+i*23)%100+"%","--y":(18+i*13)%94+"%","--speed":(8+i%5*2)+"s","--start":-(i*.9)+"s"}}/>)}</div>
       <div className="spotlight-content">
         <div className="spotlight-kicker"><span className="glowing-dot"/> {film.release?"COMING SOON":"STREAMING SPOTLIGHT"} <span className="spotlight-divider"/> {film.publisher||"Netflix"}</div>
         <h1 className={film.title.length>24?"long-title":""}>{film.title}<span aria-hidden="true">.</span></h1>
@@ -64,9 +66,10 @@ export function Spotlight({onTrailer,onBook,bookingBusy=false,suspended=false}) 
         {film.bookingId&&<span className="spotlight-demo-note">Demo cinema booking · no real admission</span>}
       </div>
     </div>
+    <div className="spotlight-timeline" aria-hidden="true">{playing&&<span key={film.video}/>}</div>
     <div className="spotlight-controls" aria-label="Featured movie controls">
       <div className="spotlight-tabs">{highlights.map((m,i)=><button type="button" key={m.video} className={i===index?'current':''} aria-label={'Show '+m.title} aria-pressed={index===i} onClick={()=>setIndex(i)}><span/></button>)}</div>
-      <div className="spotlight-arrows"><button type="button" onClick={()=>step(-1)} aria-label="Previous featured movie">‹</button><button type="button" onClick={()=>step(1)} aria-label="Next featured movie">›</button>{!reduced&&<button type="button" onClick={()=>setPaused(v=>!v)} aria-label={paused?'Play slideshow':'Pause slideshow'}>{paused?'▶':'Ⅱ'}</button>}</div>
+      <div className="spotlight-arrows"><button type="button" onClick={()=>step(-1)} aria-label="Previous featured movie">‹</button><button type="button" onClick={()=>step(1)} aria-label="Next featured movie">›</button>{!reduced&&motionEnabled&&<button type="button" onClick={()=>setPaused(v=>!v)} aria-label={paused?'Play slideshow':'Pause slideshow'}>{paused?'▶':'Ⅱ'}</button>}</div>
     </div>
   </section>;
 }

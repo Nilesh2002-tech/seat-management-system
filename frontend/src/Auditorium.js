@@ -48,7 +48,7 @@ export default function Auditorium({movieArt,show,shows,seats,selected,busy,onBa
     </div>
     <header className="aud-heading">
       <div><p className="eyebrow"><span className="glowing-dot"/> YOUR CINEMA EXPERIENCE</p><h1>Select your seats</h1><p className="aud-movie-name">{show.title}</p><p>{show.cinema} · {show.screen} · {day(show.starts_at)} · {time(show.starts_at)}</p></div>
-      <button type="button" className="aud-refresh" disabled={busy} onClick={onRefresh}><span aria-hidden="true">↻</span> Refresh seats</button>
+      <button type="button" className="aud-refresh" disabled={busy} onClick={onRefresh}><span className={busy?"refreshing":""} aria-hidden="true">↻</span> Refresh seats</button>
     </header>
     <div className="auditorium-layout">
       <div className="auditorium-main">
@@ -60,7 +60,7 @@ export default function Auditorium({movieArt,show,shows,seats,selected,busy,onBa
           </div>
           <div className="aud-inventory-bar"><span><i/> {available} seats available</span><button type="button" className="aud-zoom" aria-pressed={zoom} onClick={()=>setZoom(v=>!v)}>{zoom?'− Fit seats':'+ Zoom seats'}</button></div>
           <div className="aud-seat-scroll" tabIndex={0} aria-label="Scrollable auditorium seat map">
-            <div className={'aud-map'+(zoom?' zoomed':'')} style={{'--left-cols':split,'--right-cols':maxSeat-split}}>
+            <div key={show.id} className={'aud-map'+(zoom?' zoomed':'')} style={{'--left-cols':split,'--right-cols':maxSeat-split}}>
               {rows.map((row,index)=>{
                 const group=seats.filter(s=>s.row_label===row).sort((a,b)=>a.seat_number-b.seat_number);
                 const first=group[0];
@@ -68,7 +68,7 @@ export default function Auditorium({movieArt,show,shows,seats,selected,busy,onBa
                 const tierChanged=index===0||prior?.tier!==first.tier;
                 return <React.Fragment key={row}>
                   {tierChanged&&<div className="aud-tier"><span/>{first.tier} · {rupees(first.price)}<span/></div>}
-                  <div className="aud-seat-row"><span className="aud-row-label">{row}</span>
+                  <div className="aud-seat-row" style={{"--row-delay":Math.min(index,10)*42+"ms"}}><span className="aud-row-label">{row}</span>
                     <div className="aud-seat-group left">{group.filter(s=>s.seat_number<=split).map(seatButton)}</div>
                     <span className="aud-aisle" aria-hidden="true"/>
                     <div className="aud-seat-group right">{group.filter(s=>s.seat_number>split).map(seatButton)}</div>
@@ -90,7 +90,7 @@ export default function Auditorium({movieArt,show,shows,seats,selected,busy,onBa
           <div className="aud-summary-seats"><h3>Selected seats</h3>{chosen.length?<div className="aud-seat-tags">{chosen.map(s=><span key={s.id}>{s.row_label}{s.seat_number}</span>)}</div>:<p>Select seats from the map.</p>}</div>
           {chosen.length>0&&<div className="aud-price-list">{[...new Set(chosen.map(s=>s.tier))].map(tier=>{const list=chosen.filter(s=>s.tier===tier);return <div key={tier}><span>{tier} × {list.length}</span><strong>{rupees(list.reduce((n,s)=>n+s.price,0))}</strong></div>})}</div>}
         </div>
-        <div className="aud-pay"><div className="aud-total" aria-live="polite"><span>{chosen.length} of 8 seats <span className="aud-mobile-ids">{chosen.length?' · '+chosen.map(s=>s.row_label+s.seat_number).join(', '):''}</span></span><strong>{rupees(price)}</strong><small>Demo total</small></div>
+        <div className="aud-pay"><div className="aud-total" aria-live="polite"><span>{chosen.length} of 8 seats <span className="aud-mobile-ids">{chosen.length?' · '+chosen.map(s=>s.row_label+s.seat_number).join(', '):''}</span></span><strong key={price} className="live-price">{rupees(price)}</strong><small>Demo total</small></div>
         <button type="button" className="primary aud-checkout" disabled={!selected.length||busy} onClick={onCheckout}>{busy?'Please wait…':'Continue to checkout →'}</button></div>
         <div className="aud-summary-note">Seats are reserved for 5 minutes at checkout. Demo only — no payment or real admission.</div>
       </aside>

@@ -5,6 +5,7 @@ const demoMovie={id:'demo-1',title:'After the Signal',theme:'signal',genre:'Thri
 
 beforeEach(()=>{
   window.localStorage.setItem('cineverse-guest','test-cineverse');
+  window.localStorage.removeItem('cineverse-motion-paused');
   window.scrollTo=jest.fn();
   global.fetch=jest.fn().mockResolvedValue({ok:true,json:async()=>[demoMovie]});
   HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};
@@ -68,9 +69,11 @@ test('The Gray Man Book Tickets starts its own showtimes, selects a seat and con
   fireEvent.click(screen.getByRole('button',{name:'A1 available ₹350'}));
   fireEvent.click(screen.getByRole('button',{name:/Continue to checkout/}));
   expect(await screen.findByRole('heading',{name:'Complete booking'})).toBeInTheDocument();
+  expect(screen.getByRole('progressbar',{name:'Time remaining on seat hold'})).toBeInTheDocument();
   fireEvent.change(screen.getByRole('textbox',{name:'Name'}),{target:{value:'Demo guest'}});
   fireEvent.click(screen.getByRole('button',{name:'Confirm demo booking'}));
   expect(await screen.findByText('DEMO BOOKING CONFIRMED')).toBeInTheDocument();
+  expect(document.querySelector('.ticket-celebrate .ticket-check')).toBeInTheDocument();
   expect(screen.getByText('A1')).toBeInTheDocument();
   expect(global.fetch.mock.calls.some(([url,options])=>url.endsWith('/bookings')&&options.method==='POST'&&JSON.parse(options.body).showtimeId===71)).toBe(true);
 });
@@ -131,4 +134,35 @@ test('showtime switching clears selected seats and uses the new inventory',async
   await waitFor(()=>expect(screen.getByRole('button',{name:'A1 available ₹350'})).toHaveAttribute('aria-pressed','false'));
   expect(screen.getByRole('button',{name:/Continue to checkout/})).toBeDisabled();
   expect(global.fetch.mock.calls.some(([url])=>url.endsWith('/showtimes/82/seats'))).toBe(true);
+});
+
+test('motion toggle stops the slideshow, persists, and leaves manual navigation working',async()=>{
+  const {unmount}=render(<App/>);
+  await screen.findByRole('button',{name:/After the Signal/});
+  expect(document.querySelector('.cine')).toHaveClass('motion-rich');
+  fireEvent.click(screen.getByRole('button',{name:'Pause animations'}));
+  expect(document.querySelector('.cine')).toHaveClass('motion-quiet');
+  expect(localStorage.getItem('cineverse-motion-paused')).toBe('true');
+  expect(document.querySelector('.spotlight-timeline span')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button',{name:'Show The Gray Man'}));
+  expect(screen.getByRole('heading',{level:1,name:'The Gray Man'})).toBeInTheDocument();
+  unmount();
+  render(<App/>);
+  await screen.findByRole('button',{name:/After the Signal/});
+  expect(screen.getByRole('button',{name:'Enable animations'})).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button',{name:'Enable animations'}));
+  expect(document.querySelector('.cine')).toHaveClass('motion-rich');
+  expect(localStorage.getItem('cineverse-motion-paused')).toBe('false');
+});
+
+test('system reduced motion takes precedence over the optional animations',async()=>{
+  const original=window.matchMedia;
+  window.matchMedia=jest.fn().mockReturnValue({matches:true,addEventListener:jest.fn(),removeEventListener:jest.fn()});
+  try{
+    render(<App/>);
+    await screen.findByRole('button',{name:/After the Signal/});
+    expect(screen.getByRole('button',{name:'Animations off: system preference'})).toBeDisabled();
+    expect(document.querySelector('.cine')).toHaveClass('motion-quiet');
+    expect(document.querySelector('.spotlight-timeline span')).not.toBeInTheDocument();
+  }finally{window.matchMedia=original;}
 });

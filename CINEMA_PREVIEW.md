@@ -20,3 +20,7 @@ The Coming Soon section includes studio-announced releases, official trailers/te
 The home spotlight prioritizes upcoming theatrical releases with studio trailers and teasers, followed by streaming titles. Coming Soon appears directly beneath it. The event discovery area offers curated, fictional sports, comedy, music, theatre, workshops, festivals and family experiences with local category filtering and browser-local saved events. All event imagery is illustrative. No real event schedules, ticket inventory or payments are integrated.
 
 The seat view uses a curved cinema-screen visual, color-coded actual seat states, grouped prices, a center aisle, date/showtime controls, an accessible zoomable seat map and responsive booking summary. Changing showtime loads that show's inventory and clears selection. Selecting seats is local until checkout, when the existing backend transaction creates the five-minute hold. No backend or schema changes are needed.
+
+## Expanded cinematic motion
+
+The frontend now adds animated ambient lighting, layered featured-movie transitions, a timed slideshow indicator, viewport-triggered card entrances, fine-pointer card tilt and lighting, animated event favorites, seat-row arrivals and seat selection feedback, a live hold countdown bar and a finite celebration only after a confirmed demo booking. A persistent Motion control and system reduced-motion preference stop animations and automatic featured-movie advance. No booking API, database or payment changes.
